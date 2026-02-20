@@ -46,35 +46,39 @@ def validate_output_dir(value: Optional[Path]) -> Optional[Path]:
     return value
 
 
-def validate_dpi(value: int) -> int:
+def validate_dpi(value: Optional[int]) -> Optional[int]:
     """Validate the DPI value is within acceptable range.
 
     Args:
-        value: The DPI value.
+        value: The DPI value, or None if not provided.
 
     Returns:
-        The validated DPI value.
+        The validated DPI value or None.
 
     Raises:
         typer.BadParameter: If DPI is out of range.
     """
+    if value is None:
+        return None
     if value < 72 or value > 1200:
         raise typer.BadParameter(f"DPI must be between 72 and 1200, got {value}")
     return value
 
 
-def validate_workers(value: int) -> int:
+def validate_workers(value: Optional[int]) -> Optional[int]:
     """Validate the worker count is within acceptable range.
 
     Args:
-        value: The worker count.
+        value: The worker count, or None if not provided.
 
     Returns:
-        The validated worker count.
+        The validated worker count or None.
 
     Raises:
         typer.BadParameter: If the worker count is out of range.
     """
+    if value is None:
+        return None
     if value < 1 or value > 16:
         raise typer.BadParameter(f"Workers must be between 1 and 16, got {value}")
     return value

@@ -3,8 +3,13 @@
 The deepseek-ocr model is sensitive to prompt formatting. Each OCR mode
 has a specific prompt that produces the best results.
 
-Note: The ``<|grounding|>`` prefix is required by the model for structured
-output modes (markdown, table). Removing it degrades output quality.
+Prompt design notes (from DeepSeek-OCR documentation):
+  - ``<|grounding|>`` prefix causes the model to include bounding-box
+    coordinate tags (``<|ref|>...<|/ref|><|det|>[[x,y,w,h]]<|/det|>``)
+    in its output. These are useful for layout analysis but pollute
+    clean document conversion output.
+  - Omitting the prefix produces clean text/markdown without coordinate tags.
+  - ``Free OCR.`` extracts raw text without any structural formatting.
 """
 
 from __future__ import annotations
@@ -13,9 +18,9 @@ from ocr_engine.config.schema import OCRMode
 
 # Prompt templates keyed by OCR mode
 _PROMPTS: dict[OCRMode, str] = {
-    OCRMode.MARKDOWN: "<|grounding|>Convert the document to markdown.",
+    OCRMode.MARKDOWN: "Convert the document to markdown.",
     OCRMode.EXTRACT: "Free OCR.",
-    OCRMode.TABLE: "<|grounding|>Given the layout of the image.",
+    OCRMode.TABLE: "Convert the table in the image to markdown format.",
 }
 
 # Minimal prompt used for model warm-up — produces fast, minimal output

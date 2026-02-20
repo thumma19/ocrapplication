@@ -13,7 +13,7 @@ class TestGetPrompt:
 
     def test_markdown_mode(self) -> None:
         prompt = get_prompt(OCRMode.MARKDOWN)
-        assert "<|grounding|>" in prompt
+        assert "<|grounding|>" not in prompt
         assert "markdown" in prompt.lower()
 
     def test_extract_mode(self) -> None:
@@ -22,8 +22,16 @@ class TestGetPrompt:
 
     def test_table_mode(self) -> None:
         prompt = get_prompt(OCRMode.TABLE)
-        assert "<|grounding|>" in prompt
-        assert "layout" in prompt.lower()
+        assert "<|grounding|>" not in prompt
+        assert "table" in prompt.lower()
+
+    def test_no_grounding_prefix_in_any_prompt(self) -> None:
+        """Ensure no prompts use the grounding prefix to avoid bbox tag pollution."""
+        for mode in OCRMode:
+            prompt = get_prompt(mode)
+            assert "<|grounding|>" not in prompt, (
+                f"Prompt for {mode.value} should not contain <|grounding|> prefix"
+            )
 
     def test_all_modes_return_non_empty(self) -> None:
         for mode in OCRMode:

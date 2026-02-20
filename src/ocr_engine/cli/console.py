@@ -21,10 +21,12 @@ from rich.progress import (
 )
 from rich.table import Table
 
+from ocr_engine.core.result import ProcessingStatus
+
 if TYPE_CHECKING:
     from ocr_engine.config.schema import AppConfig
     from ocr_engine.core.engine import BatchResult
-    from ocr_engine.core.result import OCRResult, ProcessingStatus
+    from ocr_engine.core.result import OCRResult
 
 console = Console()
 error_console = Console(stderr=True)
@@ -181,8 +183,6 @@ def print_batch_summary(batch: BatchResult) -> None:
 
 def print_file_result(result: OCRResult, completed: int, total: int) -> None:
     """Print a single file result line during processing."""
-    from ocr_engine.core.result import ProcessingStatus
-
     status_map = {
         ProcessingStatus.SUCCESS: "[green]OK[/green]",
         ProcessingStatus.PARTIAL: "[yellow]PARTIAL[/yellow]",

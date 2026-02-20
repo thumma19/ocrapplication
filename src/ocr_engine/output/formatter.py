@@ -1,6 +1,6 @@
 """Post-processing text cleanup for OCR output.
 
-Normalises whitespace, removes artefacts, and ensures consistent
+Normalises whitespace, removes grounding tags, and ensures consistent
 line endings in the extracted text before it is written to disk.
 """
 
@@ -8,14 +8,43 @@ from __future__ import annotations
 
 import re
 
+# Regex patterns for deepseek-ocr grounding tags
+# <|det|>[[x,y,w,h]]<|/det|> — bounding box coordinates, remove entirely
+_GROUNDING_DET_PATTERN = re.compile(r"<\|det\|>.*?<\|/det\|>")
+# <|ref|>text<|/ref|> — recognised text reference, keep inner text
+_GROUNDING_REF_OPEN = re.compile(r"<\|ref\|>")
+_GROUNDING_REF_CLOSE = re.compile(r"<\|/ref\|>")
+# <|grounding|> prefix
+_GROUNDING_PREFIX_PATTERN = re.compile(r"<\|grounding\|>")
+
+
+def strip_grounding_tags(text: str) -> str:
+    """Remove deepseek-ocr grounding/bounding-box tags from text.
+
+    The model may output tags like ``<|ref|>text<|/ref|>`` and
+    ``<|det|>[[x, y, w, h]]<|/det|>`` when the grounding prefix is
+    used. This function strips all such tags to produce clean output.
+
+    Args:
+        text: Text potentially containing grounding tags.
+
+    Returns:
+        Text with all grounding tags removed.
+    """
+    text = _GROUNDING_PREFIX_PATTERN.sub("", text)
+    text = _GROUNDING_DET_PATTERN.sub("", text)
+    text = _GROUNDING_REF_OPEN.sub("", text)
+    text = _GROUNDING_REF_CLOSE.sub("", text)
+    return text
+
 
 def clean_ocr_text(text: str) -> str:
     """Apply post-processing cleanup to raw OCR output.
 
     Operations:
+    - Strip deepseek-ocr grounding/bounding-box tags
     - Strip leading/trailing whitespace from each line
     - Collapse runs of 3+ blank lines into 2
-    - Remove common OCR artefacts (isolated single characters that are noise)
     - Normalise line endings to LF
     - Strip leading/trailing blank lines from the entire text
 
@@ -27,6 +56,9 @@ def clean_ocr_text(text: str) -> str:
     """
     if not text:
         return ""
+
+    # Remove grounding tags first
+    text = strip_grounding_tags(text)
 
     # Normalise line endings
     text = text.replace("\r\n", "\n").replace("\r", "\n")
