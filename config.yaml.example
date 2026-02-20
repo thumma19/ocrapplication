@@ -1,0 +1,37 @@
+# OCR Engine Configuration
+# Copy this file to config.yaml and adjust as needed.
+# All settings can also be overridden via environment variables prefixed with OCR_
+# or via CLI flags.
+
+# Ollama connection settings
+ollama:
+  host: "http://localhost:11434"
+  model: "deepseek-ocr"
+  timeout: 120  # seconds per request
+  warmup: true  # send a minimal request on startup to pre-load the model
+
+# Processing defaults
+processing:
+  dpi: 300              # PDF rendering resolution
+  max_workers: 2        # concurrent processing threads
+  skip_existing: false  # skip files that already have output
+  recursive: false      # scan directories recursively
+
+# Output settings
+output:
+  format: "markdown"    # "markdown" or "text"
+  mode: "markdown"      # "extract", "markdown", or "table"
+  directory: null       # null = same directory as input
+
+# Retry settings
+retry:
+  max_attempts: 3
+  base_delay: 5.0       # seconds
+  backoff_multiplier: 2.0
+  max_delay: 60.0       # seconds
+
+# Logging
+logging:
+  level: "INFO"         # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "structured"  # "structured" or "simple"
+  file: null            # path to log file, null = stderr only
